@@ -1,104 +1,196 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alvin's Calendar</title>
-    <meta name="description" content="This is Alvin's calendar.">
-    <style>
-        body {
-            background-color: #292929;
-            margin: 0;
-            display: flex;
-            justify-content: center; /* 讓主容器置中 */
-            min-height: 100vh;
-            overflow-y: auto;
-        }
-
-        .main-container {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start; /* 讓內部所有內容靠左對齊 */
-            width: 90%; /* 設置與 iframe 相同的寬度 */
-            max-width: 1024px; /* 設置與 iframe 相同的最大寬度 */
-            padding-top: 20px;
-            padding-bottom: 40px;
-            box-sizing: border-box;
-        }
-
-        .info-container {
-            margin-bottom: 20px;
-            text-align: left;
-            font-family: monospace;
-            color: white;
-            transform: translateX(10px); /* 新增：只移動這個區塊 */
-            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3); /* 新增：為文字加上陰影 */
-
-        }
-
-        .color-legend {
-            display: flex;
-            justify-content: flex-start;
-            gap: 20px;
-            margin-top: 10px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-        }
-
-        .legend-box {
-            width: 20px;
-            height: 20px;
-            margin-right: 8px;
-            border-radius: 4px;
-            box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
-        }
-
-        .legend-box.red { background-color: #EC4E20; }
-        .legend-box.yellow { background-color: #FFE93F; }
-        .legend-box.green { background-color: #7fb344; }
-
-        iframe {
-            width: 100%; /* 讓 iframe 填滿父容器寬度 */
-            height: 90%;
-            border-radius: 20px;
-            box-shadow: 0 5px 10px rgb(0 0 0 / 0.3);
-            background-color: rgba(255, 255, 255, 0.03);
-            flex-grow: 1;
-        }
-
-        @media only screen and (max-width: 480px) {
-            .main-container {
-                width: 95%;
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a09">
+  <meta name="description" content="This is Alvin's calendar.">
+  <title>Schedule</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ground: #0a0a09;
+      --surface: #121311;
+      --text: #faf8f9;
+      --secondary: #e5e5e4;
+      --muted: #d6d6d5;
+      --class: #d50000;
+      --work: #f6bf26;
+      --personal: #203810;
+      --calendar-dark-filter: invert(.94) hue-rotate(180deg) saturate(4);
+      font-family: "Host Grotesk", "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { min-width: 0; height: 100%; overflow: hidden; background: var(--ground); }
+    body { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; color: var(--text); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    ::selection { background: #ece8df; color: #040404; }
+    .shell { width: min(100% - 96px, 1376px); margin-inline: auto; }
+    .site-header { min-height: 86px; flex: 0 0 auto; display: flex; align-items: center; }
+    .wordmark { font-size: 21px; font-weight: 600; letter-spacing: -.075em; }
+    main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 32px 0 48px; }
+    .calendar-heading { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: clamp(38px, 4.35vw, 64px); line-height: 1.01; font-weight: 500; letter-spacing: -.06em; }
+    .color-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 25px; padding: 0; margin: 0; list-style: none; }
+    .legend-item { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--secondary); white-space: nowrap; }
+    .legend-box { width: 13px; height: 13px; flex: none; filter: var(--calendar-dark-filter); }
+    .legend-box.red { background-color: #f05438; filter: none; }
+    .legend-box.yellow { background-color: #ffca3d; filter: none; }
+    .legend-box.green { background-color: var(--personal); }
+    .calendar-frame { flex: 1 1 auto; min-height: 0; overflow: hidden; background: var(--surface); border: 1px solid #30312e; box-shadow: 0 20px 64px #0007; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; color-scheme: light; filter: url(#calendar-dark-work-correction); }
+    iframe:focus-visible { outline: 2px solid #faf8f9; outline-offset: 4px; }
+    @media (max-width: 1000px) {
+      .shell { width: calc(100% - 64px); }
+    }
+    @media (max-width: 760px) {
+      .shell { width: calc(100% - 36px); }
+      .site-header { min-height: 56px; }
+      .wordmark { font-size: 19px; }
+      main { padding: 8px 0 24px; }
+      .calendar-heading { display: block; margin-bottom: 16px; }
+      h1 { font-size: clamp(28px, 7.2vw, 34px); line-height: 1.2; letter-spacing: -.045em; margin-bottom: 14px; }
+      .color-legend { gap: 10px 20px; }
+      .legend-item { font-size: 13px; gap: 7px; }
+      .legend-box { width: 11px; height: 11px; }
+      iframe { filter: url(#calendar-dark-mobile); }
+    }
+  </style>
 </head>
 <body>
-    <div class="main-container">
-        <div class="info-container">
-            <h2>Alvin's Calendar</h2>
-            <div class="color-legend">
-                <div class="legend-item">
-                    <div class="legend-box red"></div>
-                    <span>課表</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-box yellow"></div>
-                    <span>工作</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-box green"></div>
-                    <span>私人行程</span>
-                </div>
-            </div>
-        </div>
-        <iframe src="https://calendar.google.com/calendar/embed?height=600&wkst=1&ctz=Asia%2FTaipei&showPrint=0&mode=WEEK&title=Alvin's%20Calendar&src=Y2hpYW55YW8yMTJAZ21haWwuY29t&src=MGNlOWY2NDk3ZThiYzhmOTJjODdhZWQwY2E2Njg5Njc2NTZkZjgzMDAyYzNkZTZlZmZmM2YzZjE1NjRiMWNkYkBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&src=OGRkMmEzN2E2MTczNDU3MjA5NTcwZTNjNTU2ZDEyYmNmZGMxZjkwMDQwYTI2ZWI1ODYxMDFhNDMyZDEzZGEyZEBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&src=YjBlY2ZhY2U2MzUzMDU3YzhlN2EyZTZhOTIwNzIzZTNhYmNjZTljMWRhYmE4OGY0ZTE3MjkyZTFkY2E2ODYzYUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&color=%237cb342&color=%23f6bf26&color=%23d50000&color=%237cb342"
-            style="border-width:0" width="800" height="600"
-            frameborder="0" scrolling="no"></iframe>
+  <!-- Preserve the dark conversion and correct calendar category colors. -->
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none">
+    <defs>
+      <filter id="calendar-dark-work-correction" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feComponentTransfer in="SourceGraphic" result="inverted">
+          <feFuncR type="linear" slope="-0.88" intercept="0.94"/>
+          <feFuncG type="linear" slope="-0.88" intercept="0.94"/>
+          <feFuncB type="linear" slope="-0.88" intercept="0.94"/>
+        </feComponentTransfer>
+        <feColorMatrix in="inverted" type="hueRotate" values="180" result="rotated"/>
+        <feColorMatrix in="rotated" type="saturate" values="4" result="dark"/>
+        <!-- Yellow pixels have both R greater than G and G greater than B.
+             This ignores neutral UI, red/pink blocks and green blocks. -->
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          24 -24 0 0 -0.10" result="redOverGreen"/>
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          0 12 -12 0 -0.60" result="greenOverBlue"/>
+        <feComposite in="redOverGreen" in2="greenOverBlue" operator="in" result="yellowMask"/>
+        <!-- A per-pixel color matrix preserves the antialiasing between
+             a colored background and its text; a flat flood would erase it. -->
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          -0.8800000 1.7077273 -1.7077273 0 0.94
+          0.0000000 -0.8568182 -0.0231818 0 0.94
+          0.0000000 -4.0613636 3.1813636 0 0.94
+          0 0 0 1 0" result="workYellow"/>
+        <feComposite in="workYellow" in2="yellowMask" operator="in" result="highlight"/>
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          18 0 -18 0 -0.2" result="redOverBlue"/>
+        <feComposite in="redOverGreen" in2="redOverBlue" operator="in" result="warmMask"/>
+        <feComposite in="warmMask" in2="yellowMask" operator="out" result="classMask"/>
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          0.9330556 -1.8130556 0.0000000 0 0.94
+          -1.2336111 0.3536111 0.0000000 0 0.94
+          -1.7202778 1.7202778 -0.8800000 0 0.94
+          0 0 0 1 0" result="classOrangeRed"/>
+        <feComposite in="classOrangeRed" in2="classMask" operator="in" result="classHighlight"/>
+        <feMerge>
+          <feMergeNode in="dark"/>
+          <feMergeNode in="classHighlight"/>
+          <feMergeNode in="highlight"/>
+        </feMerge>
+      </filter>
+      <filter id="calendar-dark-mobile" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feComponentTransfer in="SourceGraphic" result="inverted">
+          <feFuncR type="linear" slope="-0.88" intercept="0.94"/>
+          <feFuncG type="linear" slope="-0.88" intercept="0.94"/>
+          <feFuncB type="linear" slope="-0.88" intercept="0.94"/>
+        </feComponentTransfer>
+        <feColorMatrix in="inverted" type="hueRotate" values="180" result="rotated"/>
+        <feColorMatrix in="rotated" type="saturate" values="4" result="dark"/>
+        <!-- Yellow pixels have both R greater than G and G greater than B.
+             This ignores neutral UI, red/pink blocks and green blocks. -->
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          24 -24 0 0 -0.10" result="redOverGreen"/>
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          0 12 -12 0 -0.60" result="greenOverBlue"/>
+        <feComposite in="redOverGreen" in2="greenOverBlue" operator="in" result="yellowMask"/>
+        <!-- A per-pixel color matrix preserves the antialiasing between
+             a colored background and its text; a flat flood would erase it. -->
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          -0.8800000 1.5149020 -1.5149020 0 0.94
+          0.0000000 -0.0278431 -0.8521569 0 0.94
+          0.0000000 -0.9494118 0.0694118 0 0.94
+          0 0 0 1 0" result="workYellow"/>
+        <feComposite in="workYellow" in2="yellowMask" operator="in" result="highlight"/>
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          18 0 -18 0 -0.2" result="redOverBlue"/>
+        <feComposite in="redOverGreen" in2="redOverBlue" operator="in" result="warmMask"/>
+        <feComposite in="warmMask" in2="yellowMask" operator="out" result="classMask"/>
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          0.0014085 -0.8814085 0.0000000 0 0.94
+          -0.7309859 -0.1490141 0.0000000 0 0.94
+          -0.8624413 0.8624413 -0.8800000 0 0.94
+          0 0 0 1 0" result="classOrangeRed"/>
+        <feComposite in="classOrangeRed" in2="classMask" operator="in" result="classHighlight"/>
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          -12 12 0 0 -0.12" result="greenOverRed"/>
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          0 12 -12 0 -0.12" result="greenOverBlueMobile"/>
+        <feComposite in="greenOverRed" in2="greenOverBlueMobile" operator="in" result="personalMask"/>
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          -0.8800000 0.0922124 -0.0922124 0 0.94
+          0.0000000 0.3927434 -1.2727434 0 0.94
+          0.0000000 -0.8550442 -0.0249558 0 0.94
+          0 0 0 1 0" result="personalGreen"/>
+        <feComposite in="personalGreen" in2="personalMask" operator="in" result="personalHighlight"/>
+        <feMerge>
+          <feMergeNode in="dark"/>
+          <feMergeNode in="classHighlight"/>
+          <feMergeNode in="highlight"/>
+          <feMergeNode in="personalHighlight"/>
+        </feMerge>
+      </filter>
+    </defs>
+  </svg>
+  <header class="site-header shell">
+    <div class="wordmark">ul4.cc</div>
+  </header>
+  <main class="shell">
+    <div class="calendar-heading">
+      <h1>Schedule</h1>
+      <ul class="color-legend" aria-label="行事曆色彩標籤">
+        <li class="legend-item"><span class="legend-box red" aria-hidden="true"></span><span>課表</span></li>
+        <li class="legend-item"><span class="legend-box yellow" aria-hidden="true"></span><span>工作</span></li>
+        <li class="legend-item"><span class="legend-box green" aria-hidden="true"></span><span>私人</span></li>
+      </ul>
     </div>
+    <div class="calendar-frame">
+      <iframe src="https://calendar.google.com/calendar/embed?height=600&amp;wkst=1&amp;ctz=Asia%2FTaipei&amp;showPrint=0&amp;mode=WEEK&amp;title=Schedule&amp;src=Y2hpYW55YW8yMTJAZ21haWwuY29t&amp;src=MGNlOWY2NDk3ZThiYzhmOTJjODdhZWQwY2E2Njg5Njc2NTZkZjgzMDAyYzNkZTZlZmZmM2YzZjE1NjRiMWNkYkBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&amp;src=OGRkMmEzN2E2MTczNDU3MjA5NTcwZTNjNTU2ZDEyYmNmZGMxZjkwMDQwYTI2ZWI1ODYxMDFhNDMyZDEzZGEyZEBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&amp;src=YjBlY2ZhY2U2MzUzMDU3YzhlN2EyZTZhOTIwNzIzZTNhYmNjZTljMWRhYmE4OGY0ZTE3MjkyZTFkY2E2ODYzYUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t&amp;color=%23203810&amp;color=%23f6bf26&amp;color=%23d50000&amp;color=%23203810" title="Schedule" width="800" height="600" scrolling="no"></iframe>
+    </div>
+  </main>
 </body>
 </html>
-
