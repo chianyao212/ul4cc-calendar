@@ -52,11 +52,19 @@
       .legend-item { font-size: 13px; gap: 7px; }
       .legend-box { width: 11px; height: 11px; }
     }
+
+    /* A small nod to the original ul4.cc palette. */
+    .wordmark { position: relative; display: inline-block; color: var(--text); text-decoration: none; transition: color .22s ease; }
+    .wordmark::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: #F8B62D; transform: scaleX(0); transform-origin: left; transition: transform .28s cubic-bezier(.2,.7,.25,1); pointer-events: none; }
+    .wordmark:hover, .wordmark:focus-visible, .wordmark:active { color: #F8B62D; }
+    .wordmark:hover::after, .wordmark:focus-visible::after, .wordmark:active::after { transform: scaleX(1); }
+    .wordmark:focus-visible { outline: 2px solid #F8B62D; outline-offset: 5px; }
+    @media (prefers-reduced-motion: reduce) { .wordmark, .wordmark::after { transition: none; } }
   </style>
 </head>
 <body>
   <header class="site-header shell">
-    <div class="wordmark">ul4.cc</div>
+    <a class="wordmark" href="https://ul4.cc" aria-label="ul4.cc 首頁">ul4.cc</a>
   </header>
   <main class="shell">
     <div class="calendar-heading">
