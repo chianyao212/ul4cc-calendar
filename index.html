@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="format-detection" content="telephone=no, address=no, email=no, date=no, url=no">
   <meta name="theme-color" content="#0a0a09">
   <meta name="description" content="This is Alvin's calendar.">
   <title>Schedule</title>
@@ -60,6 +61,19 @@
     .wordmark:hover::after, .wordmark:focus-visible::after, .wordmark:active::after { transform: scaleX(1); }
     .wordmark:focus-visible { outline: 2px solid #F8B62D; outline-offset: 5px; }
     @media (prefers-reduced-motion: reduce) { .wordmark, .wordmark::after { transition: none; } }
+
+    /* Keep mobile browsers from restyling automatically detected data. */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    a[x-apple-data-detectors], a[href^="x-apple-data-detectors:"] {
+      color: inherit !important;
+      font: inherit !important;
+      letter-spacing: inherit !important;
+      text-decoration: none !important;
+      background: none !important;
+      border: 0 !important;
+      pointer-events: none;
+      cursor: inherit;
+    }
   </style>
 </head>
 <body>
